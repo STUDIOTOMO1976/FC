@@ -1799,10 +1799,13 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
   ];
 
   /* ---------- ページ内既存画像の解決（新規画像は使わない） ---------- */
+  var _sharedCrewCache;
   function sharedCrew() {
+    if (_sharedCrewCache !== undefined) return _sharedCrewCache;
     var el = document.getElementById('shared-crew'); // CHARACTER WORLD
-    if (el) { try { return JSON.parse(el.textContent); } catch (e) {} }
-    if (window.__FC_EXTRA && typeof window.__FC_EXTRA === 'object') return window.__FC_EXTRA;
+    if (el) { try { _sharedCrewCache = JSON.parse(el.textContent); return _sharedCrewCache; } catch (e) {} }
+    if (window.__FC_EXTRA && typeof window.__FC_EXTRA === 'object') { _sharedCrewCache = window.__FC_EXTRA; return _sharedCrewCache; }
+    _sharedCrewCache = null;
     return null;
   }
   function domImgByAlt(re) {
@@ -1968,7 +1971,9 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)
 
   function openPanel() {
     build(); renderPanel(); panel.classList.add('open');
-    pageImgMap().then(function () { if (panel && panel.classList.contains('open')) renderPanel(); });
+    if (!_pageImgMap && CREW.some(function (c) { return !resolveCrewSrc(c); })) {
+      pageImgMap().then(function () { if (panel && panel.classList.contains('open')) renderPanel(); });
+    }
   }
   function closePanel() { if (panel) panel.classList.remove('open'); }
 
